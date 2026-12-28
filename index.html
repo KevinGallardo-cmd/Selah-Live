@@ -157,15 +157,33 @@ function llenarTonos(){
 llenarTonos();
 
 function mostrar(id,boton){
- document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
- if(boton) boton.classList.add("active");
- else{
-  const indice={inicio:0,canciones:1,pautas:2,envivo:3}[id];
-  document.querySelectorAll("nav button")[indice].classList.add("active");
- }
- if(id==="canciones")dibujarCanciones();
+  document.querySelectorAll(".view").forEach(v=>{
+    v.classList.remove("active");
+  });
+
+  document.getElementById(id).classList.add("active");
+
+  document.querySelectorAll("nav button").forEach(b=>{
+    b.classList.remove("active");
+  });
+
+  if(boton){
+    boton.classList.add("active");
+  } else {
+    const indice={
+      inicio:0,
+      canciones:1,
+      pautas:2,
+      envivo:3,
+      detalle:1
+    }[id];
+
+    if(indice!==undefined){
+      document.querySelectorAll("nav button")[indice].classList.add("active");
+    }
+  }
+
+  if(id==="canciones") dibujarCanciones();
 }
 function guardarDatos(){
  localStorage.setItem("selahCanciones",JSON.stringify(canciones));
