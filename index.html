@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -129,4 +130,120 @@ function renderSongs(){
  lista.innerHTML='';filtradas.forEach(c=>{const card=document.createElement('div');card.className='song glass';const icon=document.createElement('div');icon.className='song-icon';icon.textContent='♫';const info=document.createElement('div');info.className='song-info';const title=document.createElement('strong');title.textContent=c.titulo;const meta=document.createElement('small');meta.textContent=[c.autor,c.tono].filter(Boolean).join(' · ')||'Sin detalles';info.append(title,meta);const menu=document.createElement('button');menu.className='song-menu';menu.textContent='⋯';menu.setAttribute('aria-label','Acciones de '+c.titulo);menu.onclick=e=>{e.stopPropagation();acciones(c.index)};card.append(icon,info,menu);card.onclick=()=>abrirDetalle(c.index);lista.append(card)})
 }
 function abrirFormulario(i=null){
- editando=i;const c=i===null?{}:canciones[i];document.getElementById('formTitulo').textCo
+ editando=i;const c=i===null?{}:canciones[i];document.getElementById('formTitulo').textContent=i===null?'Nueva canción':'Editar canción';
+ ['titulo','autor','tono','letra','bpm','compas'].forEach(k=>document.getElementById(k).value=c[k]??'');
+ document.getElementById('modal').classList.add('show')
+}
+function cerrarFormulario(){document.getElementById('modal').classList.remove('show')}
+function guardarCancion(){
+ const titulo=document.getElementById('titulo').value.trim();if(!titulo){aviso('Escribe el título de la canción.');return}
+ const anterior=editando===null?{}:canciones[editando];
+ const c={...anterior,titulo,autor:document.getElementById('autor').value.trim(),tono:document.getElementById('tono').value,letra:document.getElementById('letra').value,bpm:document.getElementById('bpm').value,compas:document.getElementById('compas').value};
+ if(editando===null)canciones.push(c);else canciones[editando]=c;
+ guardarDatos();const guardado=editando;cerrarFormulario();renderSongs();if(actual!==null&&guardado===actual)abrirDetalle(actual);aviso('Canción guardada correctamente.')
+}
+function abrirDetalle(i){
+ actual=i;semitonos=0;capo=0;vista='principal';const c=canciones[i];
+ document.getElementById('detalleTitulo').textContent=c.titulo;document.getElementById('detalleAutor').textContent=c.autor||'Canción del repertorio';
+ document.getElementById('metaBpm').textContent=c.bpm||'—';document.getElementById('metaCompas').textContent=c.compas||'—';document.getElementById('metaTono').textContent=c.tono||'—';
+ cambiarVista('principal');mostrar('detalle');renderLetra()
+}
+function editarActual(){if(actual!==null)abrirFormulario(actual)}
+function acciones(i){
+ const op=prompt('Acciones para '+canciones[i].titulo+'\n1. Editar\n2. Compartir\n3. Eliminar\n\nEscribe 1, 2 o 3.');
+ if(op==='1')abrirFormulario(i);if(op==='2')compartir(i);if(op==='3'&&confirm('¿Eliminar "'+canciones[i].titulo+'"? Esta acción no se puede deshacer.')){canciones.splice(i,1);guardarDatos();renderSongs();aviso('Canción eliminada.')}
+}
+function compartirActual(){if(actual!==null)compartir(actual)}
+async function compartir(i){
+ const c=canciones[i],texto=c.titulo+'\n'+(c.autor||'')+'\nTonalidad: '+(c.tono||'Sin especificar')+'\n\n'+(c.letra||'');
+ if(navigator.share){try{await navigator.share({title:c.titulo,text:texto})}catch(e){}}else if(navigator.clipboard){try{await navigator.clipboard.writeText(texto);aviso('Canción copiada.')}catch(e){prompt('Copia la canción:',texto)}}else prompt('Copia la canción:',texto)
+}
+function cambiarVista(v){vista=v;document.getElementById('vistaPrincipal').classList.toggle('active',v==='principal');document.getElementById('vistaLetra').classList.toggle('active',v==='letra');renderLetra()}
+function notaAIndice(n){
+ const map={'DO':0,'DO#':1,'DO♯':1,'REb':1,'RE♭':1,'RE':2,'RE#':3,'RE♯':3,'MIb':3,'MI♭':3,'MI':4,'FA':5,'FA#':6,'FA♯':6,'SOLb':6,'SOL♭':6,'FA':5,'FA#':6,'FA♯':6,'SOL':7,'SOL#':8,'SOL♯':8,'LAb':8,'LA♭':8,'LA':9,'LA#':10,'LA♯':10,'SIb':10,'SI♭':10,'SI':11,'C':0,'C#':1,'Db':1,'D':2,'D#':3,'Eb':3,'E':4,'F':5,'F#':6,'Gb':6,'G':7,'G#':8,'Ab':8,'A':9,'A#':10,'Bb':10,'B':11};
+ return map[n]??null
+}
+function indiceANota(i){return notas[(i+12)%12]}
+function transponerAcorde(chord,shift){
+ const m=chord.match(/^([A-G]|DO|RE|MI|FA|SOL|LA|SI)([#♯b♭]?)(.*)$/i);if(!m)return chord;
+ let root=m[1].toUpperCase()+m[2];let idx=notaAIndice(root);if(idx===null)return chord;
+ let nuevo=indiceANota(idx+shift);return nuevo+m[3]
+}
+function transponerTexto(texto,shift){
+ if(!shift)return texto;
+ return texto.replace(/\[([^\]]+)\]/g,(_,c)=>'['+transponerAcorde(c,shift)+']')
+ .split('\n').map(line=>/^(\s*(?:[A-G](?:#|b)?|DO|RE|MI|FA|SOL|LA|SI)(?:m|maj|min|sus|dim|aug|add)?\d*(?:\/[A-G](?:#|b)?)?\s*)+$/i.test(line.trim())?line.replace(/([A-G](?:#|b)?|DO|RE|MI|FA|SOL|LA|SI)(m|maj|min|sus|dim|aug|add)?(\d*)/gi,(all)=>transponerAcorde(all,shift)):line).join('\n')
+}
+function esLineaDeAcordes(line){
+ const s=line.trim();if(!s||s.startsWith('#'))return false;
+ const tokens=s.split(/\s+/);if(!tokens.length)return false;
+ const re=/^(?:[A-G](?:#|b|♯|♭)?|DO|RE|MI|FA|SOL|LA|SI)(?:m|min|maj|sus|dim|aug|add)?\d*(?:\/[A-G](?:#|b)?|\/(?:DO|RE|MI|FA|SOL|LA|SI))?$/i;
+ return tokens.every(t=>re.test(t))
+}
+function renderLetra(){
+ if(actual===null)return;const c=canciones[actual],root=document.getElementById('detalleLetra');root.innerHTML='';
+ let texto=c.letra||'Todavía no se ha agregado letra.';texto=transponerTexto(texto,semitonos);
+ texto.split('\n').forEach(line=>{
+  const trimmed=line.trim();if(/^#(INTRO|VERSO|PRECORO|CORO|PUENTE|FINAL|OUTRO|INTERLUDIO)/i.test(trimmed)){const s=document.createElement('div');s.className='section-label';s.textContent=trimmed.slice(1);root.append(s);return}
+  if(esLineaDeAcordes(line)&&vista==='principal'){const d=document.createElement('div');d.className='chord-line';d.textContent=line;root.append(d);return}
+  const d=document.createElement('div');d.className='lyric-line';
+  if(vista==='letra'){d.textContent=line.replace(/\[([^\]]+)\]/g,'');}
+  else{
+   const parts=line.split(/(\[[^\]]+\])/g);parts.forEach(part=>{const m=part.match(/^\[(.+)\]$/);if(m){const sp=document.createElement('span');sp.className='chord';sp.textContent=m[1];d.append(sp)}else d.append(document.createTextNode(part))})
+  }
+  root.append(d)
+ })
+}
+function abrirPanel(tipo){
+ const p=document.getElementById('toolPanel');if(p.classList.contains('show')&&p.dataset.tipo===tipo){cerrarPanel();return}
+ p.dataset.tipo=tipo;p.classList.add('show');
+ if(tipo==='tono')p.innerHTML=`<h3>Transponer tonalidad</h3><div class="control-row"><label>Semitonos</label><button class="secondary" onclick="cambiarSemitono(-1)">−</button><span class="inline-badge" id="semitonoValor">${semitonos>0?'+':''}${semitonos}</span><button class="secondary" onclick="cambiarSemitono(1)">＋</button></div><div class="control-row"><label>Tonalidad resultante</label><span class="inline-badge" id="tonoResultante">${tonoResultante()}</span></div><p class="muted-note">La transposición cambia los acordes escritos entre corchetes y las líneas que contienen únicamente acordes.</p>`;
+ if(tipo==='scroll')p.innerHTML=`<h3>Desplazamiento automático</h3><div class="control-row"><label>Velocidad</label><input id="velocidadScroll" type="range" min="1" max="10" value="3" oninput="document.getElementById('velocidadValor').textContent=this.value"><b id="velocidadValor">3</b></div><div class="control-row"><button class="primary" id="scrollToggle" onclick="toggleScroll()">${scrollActivo?'Detener':'Iniciar'}</button><button class="secondary" onclick="window.scrollBy({top:220,behavior:'smooth'})">Avanzar manualmente</button></div><p class="muted-note">La velocidad se puede ajustar mientras lees. El desplazamiento se detiene al salir de la ficha.</p>`;
+ if(tipo==='opciones')p.innerHTML=`<h3>Herramientas musicales</h3><div class="control-row"><button class="secondary" onclick="mostrarAfinador()">🎚 Afinador</button><button class="secondary" onclick="mostrarMetro()">♩ Metrónomo</button></div><div class="control-row"><label>Capo / cejilla</label><select id="capoSelect" onchange="cambiarCapo(this.value)">${Array.from({length:13},(_,i)=>`<option value="${i}" ${i===capo?'selected':''}>${i===0?'Sin cejilla':'Traste '+i}</option>`).join('')}</select></div><div class="control-row"><label>Tamaño de letra</label><input type="range" min="13" max="26" value="${parseInt(getComputedStyle(document.documentElement).getPropertyValue('--lyric-size'))||17}" oninput="document.documentElement.style.setProperty('--lyric-size',this.value+'px')"></div><p class="muted-note" id="capoInfo">Cejilla seleccionada: ${capo===0?'desactivada':'traste '+capo+'. La tonalidad real se mantiene como referencia.'}</p><div id="extraTool"></div>`;
+}
+function cerrarPanel(){document.getElementById('toolPanel').classList.remove('show')}
+function cambiarSemitono(n){semitonos=Math.max(-11,Math.min(11,semitonos+n));document.getElementById('semitonoValor').textContent=(semitonos>0?'+':'')+semitonos;document.getElementById('tonoResultante').textContent=tonoResultante();renderLetra()}
+function tonoResultante(){if(actual===null)return'—';let base=notaAIndice((canciones[actual].tono||'').split(/[ /]/)[0]);if(base===null)return semitonos?'Acordes transpuestos':'Sin tonalidad';return indiceANota(base+semitonos)}
+function cambiarCapo(v){capo=Number(v);const el=document.getElementById('capoInfo');if(el)el.textContent=capo===0?'Cejilla desactivada.':'Cejilla en traste '+capo+'. La tonalidad original de la canción se conserva como referencia. La digitación equivalente depende del arreglo.'}
+function toggleScroll(){
+ if(scrollActivo){clearInterval(scrollTimer);scrollActivo=false}else{const speed=Number(document.getElementById('velocidadScroll')?.value||3);scrollActivo=true;scrollTimer=setInterval(()=>window.scrollBy(0,speed*.55),80)}
+ const b=document.getElementById('scrollToggle');if(b)b.textContent=scrollActivo?'Detener':'Iniciar'
+}
+function detenerScroll(){if(scrollTimer)clearInterval(scrollTimer);scrollActivo=false}
+function asegurarAudio(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('Audio no compatible');if(!audioCtx)audioCtx=new AC();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}
+function beep(freq=880,duration=.08,type='sine',volume=.12){
+ const ctx=asegurarAudio(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.value=freq;gain.gain.setValueAtTime(volume,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+duration)
+}
+function mostrarMetro(){
+ const extra=document.getElementById('extraTool');extra.innerHTML=`<div class="panel" style="padding:12px;margin-top:12px;background:#ffffff08"><h3>Metrónomo</h3><div class="control-row"><label>Tempo (BPM)</label><input id="metroBpm" type="number" min="40" max="240" value="${canciones[actual]?.bpm||90}"></div><div class="control-row"><label>Compás</label><select id="metroCompas"><option>2/4</option><option>3/4</option><option selected>4/4</option><option>6/8</option></select></div><div class="control-row"><label>Subdivisión</label><select id="metroSub"><option value="1">Negras</option><option value="2">Corcheas</option><option value="4">Semicorcheas</option></select></div><div class="control-row"><button class="primary" id="metroBtn" onclick="toggleMetro()">Iniciar metrónomo</button><span class="inline-badge" id="metroBeat">Listo</span></div></div>`;
+}
+function toggleMetro(){
+ if(metronomoTimer){clearInterval(metronomoTimer);metronomoTimer=null;document.getElementById('metroBtn').textContent='Iniciar metrónomo';document.getElementById('metroBeat').textContent='Detenido';return}
+ const bpm=Math.max(40,Math.min(240,Number(document.getElementById('metroBpm').value)||90)),beats=Number(document.getElementById('metroCompas').value.split('/')[0]),sub=Number(document.getElementById('metroSub').value);let count=0;
+ const tick=()=>{count++;beep(count===1?1200:850,.055,'square',.07);document.getElementById('metroBeat').textContent='Pulso '+(((Math.ceil(count/sub)-1)%beats)+1);};
+ tick();metronomoTimer=setInterval(tick,60000/bpm/sub);document.getElementById('metroBtn').textContent='Detener metrónomo'
+}
+async function mostrarAfinador(){
+ const extra=document.getElementById('extraTool');extra.innerHTML=`<div class="panel" style="padding:12px;margin-top:12px;background:#ffffff08"><h3>Afinador cromático</h3><div class="tuner-readout"><div class="tuner-note" id="tunerNote">—</div><div class="tuner-status" id="tunerStatus">Activa el micrófono para comenzar</div></div><div class="meter"><div class="meter-center"></div><div class="meter-needle" id="tunerNeedle"></div></div><div class="control-row"><label>Referencia</label><select id="tunerRef"><option value="440">A4 · 440 Hz</option><option value="442">A4 · 442 Hz</option><option value="432">A4 · 432 Hz</option></select></div><div class="control-row"><button class="primary" onclick="iniciarAfinador()">Activar micrófono</button><button class="secondary" onclick="detenerAfinador()">Detener</button></div><p class="muted-note">Requiere permiso de micrófono y conexión segura (HTTPS). El afinador escucha el sonido cercano; evita ruido ambiental.</p></div>`;
+}
+async function iniciarAfinador(){
+ try{
+  detenerAfinador();const stream=await navigator.mediaDevices.getUserMedia({audio:true});tunerStream=stream;const ctx=asegurarAudio(),source=ctx.createMediaStreamSource(stream),analyser=ctx.createAnalyser();analyser.fftSize=4096;source.connect(analyser);const data=new Float32Array(analyser.fftSize);
+  const loop=()=>{analyser.getFloatTimeDomainData(data);const freq=autocorrelacion(data,ctx.sampleRate);if(freq>0){const ref=Number(document.getElementById('tunerRef')?.value||440),midi=Math.round(69+12*Math.log2(freq/ref)),ideal=ref*Math.pow(2,(midi-69)/12),cents=Math.round(1200*Math.log2(freq/ideal)),name=notaMusical(midi);document.getElementById('tunerNote').textContent=name;document.getElementById('tunerStatus').textContent=Math.abs(cents)<5?'Afinado':cents<0?'Bajo · '+Math.abs(cents)+' cents':'Alto · '+cents+' cents';document.getElementById('tunerNeedle').style.left=(50+Math.max(-48,Math.min(48,cents))*.95)+'%'}tunerFrame=requestAnimationFrame(loop)};loop()
+ }catch(e){aviso('No se pudo acceder al micrófono. Revisa los permisos del navegador.')}
+}
+function autocorrelacion(buf,sampleRate){
+ let rms=0;for(let i=0;i<buf.length;i++)rms+=buf[i]*buf[i];rms=Math.sqrt(rms/buf.length);if(rms<.012)return-1;
+ let r1=0,r2=buf.length-1,th=.2;for(let i=0;i<buf.length/2;i++)if(Math.abs(buf[i])<th){r1=i;break}for(let i=1;i<buf.length/2;i++)if(Math.abs(buf[buf.length-i])<th){r2=buf.length-i;break}
+ const b=buf.slice(r1,r2),size=b.length,corr=new Array(size).fill(0);for(let lag=0;lag<size;lag++){for(let i=0;i<size-lag;i++)corr[lag]+=b[i]*b[i+lag]}
+ let d=0;while(d+1<size&&corr[d]>corr[d+1])d++;let max=-1,pos=-1;for(let i=d;i<size;i++)if(corr[i]>max){max=corr[i];pos=i}if(pos<=0)return-1;
+ let x1=corr[pos-1]||0,x2=corr[pos],x3=corr[pos+1]||0,a=(x1+x3-2*x2)/2,bv=(x3-x1)/2,shift=a?-.5*bv/a:0;return sampleRate/(pos+shift)
+}
+function notaMusical(midi){const names=['DO','DO♯','RE','RE♯','MI','FA','FA♯','SOL','SOL♯','LA','LA♯','SI'];return names[(midi%12+12)%12]+(Math.floor(midi/12)-1)}
+function detenerAfinador(){if(tunerFrame)cancelAnimationFrame(tunerFrame);if(tunerStream)tunerStream.getTracks().forEach(t=>t.stop());tunerFrame=null;tunerStream=null}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')cerrarFormulario()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){detenerScroll();if(metronomoTimer){clearInterval(metronomoTimer);metronomoTimer=null}detenerAfinador()}});
+renderSongs();
+</script>
+</body>
+</html>
