@@ -3,308 +3,395 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10172d">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090D20">
 <title>Selah Live</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
 :root {
- --bg:#0b1122;--panel:#151e36;--panel2:#202c49;
- --purple:#9475f5;--text:#f5f3ff;--muted:#a5aec5;
+  --bg:#090D20;
+  --glass:rgba(255,255,255,.075);
+  --border:rgba(255,255,255,.13);
+  --purple:#A995FF;
+  --lavender:#D4C8FF;
+  --muted:#A5A9C2;
+  --white:#F8F7FF;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{padding:24px 20px;background:linear-gradient(135deg,#111b38,#29204b);border-bottom:1px solid #303958}
-.logo{font-size:26px;font-weight:bold;letter-spacing:2px}
-.logo span{color:#aa91ff}
-.subtitle{font-size:13px;color:var(--muted);margin-top:6px}
-main{max-width:700px;margin:auto;padding:22px 17px 100px}
-h2{font-size:21px}
-p{color:var(--muted);line-height:1.5}
-button,select,input,textarea{font:inherit}
-button{border:0;border-radius:10px;padding:12px 15px;background:var(--purple);color:white;font-weight:bold;cursor:pointer;margin:3px}
-.secondary{background:var(--panel2);border:1px solid #394568}
-.danger{background:#743b55}
-input,textarea,select{width:100%;padding:13px;margin:7px 0 13px;border:1px solid #394568;border-radius:10px;background:var(--panel);color:white}
-label{font-size:13px;color:var(--muted)}
-.card,.song,.editor,.viewer{background:var(--panel);border:1px solid #293553;border-radius:14px;padding:16px;margin:12px 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{cursor:pointer;min-height:115px}
-.card h3{margin:10px 0 5px}
-.card p{font-size:12px;margin:0}
-.welcome{background:linear-gradient(135deg,#252b50,#49366e);border-radius:17px;padding:21px}
-.view{display:none}.view.active{display:block}
-.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
-.song-title{font-weight:bold;font-size:17px}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--white);
+  font-family:'DM Sans',sans-serif;
+  background:
+    radial-gradient(ellipse at 15% 5%,rgba(101,75,190,.30),transparent 38%),
+    radial-gradient(ellipse at 95% 48%,rgba(53,77,164,.22),transparent 40%),
+    linear-gradient(145deg,#090D20,#11152D 55%,#0A1024);
+  background-attachment:fixed;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;color:inherit}
+.app{max-width:600px;margin:auto;padding:26px 19px 115px}
+.glass{
+  background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.035));
+  border:1px solid var(--border);
+  box-shadow:0 12px 35px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.10);
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:35px}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{
+  width:43px;height:43px;border-radius:15px;
+  display:grid;place-items:center;
+  color:#E9E1FF;font-size:21px;
+  background:linear-gradient(145deg,rgba(180,155,255,.35),rgba(110,95,190,.12));
+  border:1px solid rgba(210,195,255,.35);
+  box-shadow:0 0 25px rgba(155,125,255,.15);
+}
+.brand-name{font-size:19px;font-weight:800;letter-spacing:.3px}
+.brand-sub{font-size:10px;color:var(--muted);letter-spacing:1.5px;margin-top:3px}
+.avatar{
+  width:40px;height:40px;border-radius:50%;
+  display:grid;place-items:center;
+  background:var(--glass);border:1px solid var(--border);
+  color:var(--lavender)
+}
+.eyebrow{font-size:11px;color:var(--purple);font-weight:700;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:32px;line-height:1.15;margin:9px 0}
+.subtitle{color:var(--muted);font-size:14px;line-height:1.6}
+.hero{
+  padding:25px 22px;border-radius:27px;position:relative;
+  overflow:hidden;margin-bottom:25px;
+}
+.hero:after{
+  content:"♪";position:absolute;right:18px;bottom:-38px;
+  font-size:145px;color:rgba(205,190,255,.09);
+}
+.hero h1{max-width:290px}
+.hero p{max-width:280px;margin:10px 0 0}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:27px 0 14px}
+.section-head h2{font-size:17px;margin:0}
 .small{font-size:12px;color:var(--muted)}
-.chords{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;font-size:16px;color:#eee8ff}
-.key-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.key-controls button{width:100%;margin:3px 0}
-nav{position:fixed;bottom:0;left:0;right:0;background:#111a30;border-top:1px solid #303958;display:flex;justify-content:space-around;padding:10px 3px calc(10px + env(safe-area-inset-bottom))}
-nav button{background:transparent;color:var(--muted);font-size:11px;padding:8px 5px}
-nav button.active{color:#b8a4ff}
-footer{text-align:center;color:#77829e;font-size:11px;margin-top:30px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.feature{
+  min-height:145px;border-radius:23px;padding:18px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  transition:.25s ease;
+}
+.feature:active,.song:active{transform:scale(.98)}
+.feature-icon{
+  width:43px;height:43px;border-radius:15px;
+  display:grid;place-items:center;
+  font-size:21px;color:var(--lavender);
+  background:rgba(177,151,255,.15);
+  border:1px solid rgba(205,185,255,.18);
+}
+.feature h3{font-size:15px;margin:14px 0 4px}
+.feature p{font-size:11px;color:var(--muted);margin:0;line-height:1.5}
+.wide{grid-column:1/-1;min-height:115px}
+.panel{padding:19px;border-radius:23px;margin-top:20px}
+.panel-row{display:flex;align-items:center;gap:13px}
+.panel-icon{font-size:23px;color:var(--lavender)}
+.panel strong{font-size:14px}
+.panel p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.bottom-nav{
+  position:fixed;bottom:15px;left:50%;transform:translateX(-50%);
+  width:min(92%,430px);z-index:10;
+  display:flex;justify-content:space-around;align-items:center;
+  padding:10px 8px;border-radius:24px;
+  background:rgba(23,26,53,.78);
+  border:1px solid rgba(255,255,255,.17);
+  box-shadow:0 12px 35px #0007,inset 0 1px 0 #ffffff20;
+  backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);
+}
+.nav-btn{
+  border:0;background:none;color:#9298B5;
+  display:flex;flex-direction:column;align-items:center;
+  gap:4px;padding:5px 13px;font-size:10px;
+}
+.nav-btn span:first-child{font-size:20px}
+.nav-btn.active{color:#D9CDFF}
+.nav-btn.active span:first-child{filter:drop-shadow(0 0 8px #B39AFF)}
+.page{display:none;animation:appear .3s ease}
+.page.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.search{
+  width:100%;padding:15px 17px;border-radius:17px;
+  background:rgba(255,255,255,.06);border:1px solid var(--border);
+  color:white;outline:none;margin:18px 0 12px;
+}
+.search::placeholder{color:#898DA8}
+.primary{
+  border:1px solid rgba(215,200,255,.32);
+  border-radius:15px;padding:13px 17px;
+  background:linear-gradient(135deg,rgba(166,137,255,.35),rgba(104,91,179,.22));
+  color:white;font-weight:700;
+}
+.secondary{
+  border:1px solid var(--border);border-radius:13px;
+  background:var(--glass);padding:10px 13px;color:var(--lavender);
+}
+.song{
+  border-radius:18px;padding:16px;margin:10px 0;
+  display:flex;align-items:center;gap:13px;
+  cursor:pointer;transition:.2s;
+}
+.song-icon{
+  width:43px;height:43px;border-radius:14px;
+  display:grid;place-items:center;background:#A995FF20;color:var(--lavender);
+}
+.song-info{flex:1;min-width:0}
+.song-info strong{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.song-info small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.song-menu{background:none;border:0;color:#BEB4E9;font-size:22px;padding:5px}
+.empty{text-align:center;padding:40px 15px;color:var(--muted)}
+.empty div{font-size:35px;margin-bottom:12px}
+.modal{
+  display:none;position:fixed;inset:0;z-index:20;
+  background:#050817BB;backdrop-filter:blur(9px);
+  align-items:center;justify-content:center;padding:18px;
+}
+.modal.show{display:flex}
+.modal-box{
+  width:100%;max-width:480px;max-height:88vh;overflow:auto;
+  border-radius:25px;padding:22px;
+  background:linear-gradient(145deg,#242746,#13182F);
+  border:1px solid #ffffff25;box-shadow:0 20px 60px #0009;
+}
+.modal-box h2{font-size:20px;margin:0 0 17px}
+.field{margin:13px 0}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}
+.field input,.field textarea,.field select{
+  width:100%;padding:13px;border-radius:13px;
+  border:1px solid var(--border);background:#ffffff0B;
+  color:white;outline:none;
+}
+.field select option{background:#171B35}
+.field textarea{min-height:180px;resize:vertical}
+.modal-actions{display:flex;gap:10px;margin-top:18px}
+.modal-actions button{flex:1}
+.detail-card{border-radius:22px;padding:20px;margin-top:17px}
+.detail-lyrics{white-space:pre-wrap;line-height:1.9;font-size:15px;color:#E7E3F8}
+.detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.back{border:0;background:none;color:var(--lavender);padding:8px 0;font-size:13px}
+.toast{
+  position:fixed;bottom:95px;left:50%;transform:translateX(-50%);
+  background:#292747;border:1px solid #ffffff30;padding:12px 18px;
+  border-radius:14px;font-size:13px;display:none;z-index:30;
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="app">
 <header>
- <div class="logo">SELAH <span>LIVE</span></div>
- <div class="subtitle">Cada nota, para Su gloria.</div>
+  <div class="brand">
+    <div class="logo">♪</div>
+    <div><div class="brand-name">Selah Live</div><div class="brand-sub">CADA NOTA, PARA SU GLORIA</div></div>
+  </div>
+  <div class="avatar">✧</div>
 </header>
 
 <main>
-<section id="inicio" class="view active">
- <div class="welcome">
-  <h2>Bienvenido a Selah Live</h2>
-  <p>Prepara, organiza y comparte la música del ministerio de alabanza.</p>
- </div>
- <h2>Tu espacio musical</h2>
- <div class="grid">
-  <div class="card" onclick="mostrar('canciones')"><div>🎵</div><h3>Cancionero</h3><p>Letras, acordes y tonalidades.</p></div>
-  <div class="card" onclick="mostrar('pautas')"><div>📋</div><h3>Pautas</h3><p>Organiza tus repertorios.</p></div>
-  <div class="card" onclick="mostrar('envivo')"><div>🎤</div><h3>Modo en vivo</h3><p>Prepara presentaciones.</p></div>
-  <div class="card" onclick="mostrar('canciones')"><div>🎼</div><h3>Mis canciones</h3><p>Tu biblioteca musical.</p></div>
- </div>
- <footer>SELAH LIVE · Cada nota, para Su gloria.</footer>
-</section>
-
-<section id="canciones" class="view">
- <h2>🎵 Mi cancionero</h2>
- <p>Administra tus canciones y sus tonalidades.</p>
- <input id="buscar" placeholder="Buscar canción..." oninput="dibujarCanciones()">
- <button onclick="nuevoFormulario()">+ Agregar canción</button>
- <div id="formulario" class="editor" hidden>
-  <h3 id="formTitulo">Nueva canción</h3>
-  <label>Nombre de la canción</label>
-  <input id="titulo" placeholder="Ej. En espíritu y verdad">
-  <label>Autor o intérprete</label>
-  <input id="artista" placeholder="Nombre del autor">
-  <label>Tonalidad original</label>
-  <select id="tono"></select>
-  <label>Letra y acordes</label>
-  <textarea id="letra" rows="9" placeholder="Ejemplo:
-DO             SOL
-Tu amor nunca falla
-LAm            FA
-Tu gracia me sostiene"></textarea>
-  <button onclick="guardarCancion()">Guardar canción</button>
-  <button class="secondary" onclick="cerrarFormulario()">Cancelar</button>
- </div>
- <div id="lista"></div>
-</section>
-
-<section id="detalle" class="view">
- <button class="secondary" onclick="mostrar('canciones')">← Volver</button>
- <div class="viewer">
-  <h2 id="detalleTitulo"></h2>
-  <p id="detalleArtista"></p>
-  <label>Formato de acordes</label>
-  <select id="formato" onchange="dibujarDetalle()">
-   <option value="latino">Latino (DO, RE, MI)</option>
-   <option value="americano">Americano (C, D, E)</option>
-  </select>
-  <label>Escritura de alteraciones</label>
-  <select id="preferencia" onchange="dibujarDetalle()">
-   <option value="auto">Automática</option>
-   <option value="sostenidos">Sostenidos (#)</option>
-   <option value="bemoles">Bemoles (♭)</option>
-  </select>
-  <label>Tonalidad de reproducción</label>
-  <select id="tonoActual" onchange="dibujarDetalle()"></select>
-  <div class="key-controls">
-   <button class="secondary" onclick="moverTono(-1)">− Bajar semitono</button>
-   <button class="secondary" onclick="moverTono(1)">+ Subir semitono</button>
+<section class="page active" id="inicio">
+  <div class="hero glass">
+    <div class="eyebrow">Bienvenido a Selah</div>
+    <h1>Sirvamos con excelencia.</h1>
+    <p class="subtitle">Un espacio para organizar, preparar y acompañar cada momento de adoración.</p>
   </div>
-  <button class="secondary" onclick="volverOriginal()">Volver a tonalidad original</button>
-  <hr style="border-color:#303958;margin:20px 0">
-  <div id="letraDetalle" class="chords"></div>
- </div>
+  <div class="section-head"><h2>Tu espacio musical</h2><span class="small">Ministerio de alabanza</span></div>
+  <div class="cards">
+    <div class="feature glass" onclick="mostrar('canciones')">
+      <div class="feature-icon">♫</div>
+      <div><h3>Cancionero</h3><p>Organiza tus canciones y acordes.</p></div>
+    </div>
+    <div class="feature glass" onclick="mostrar('pautas')">
+      <div class="feature-icon">☷</div>
+      <div><h3>Pautas</h3><p>Prepara los repertorios.</p></div>
+    </div>
+    <div class="feature glass wide" onclick="mostrar('envivo')">
+      <div class="panel-row"><div class="feature-icon">◉</div><div><h3>Modo en vivo</h3><p>Accede a las canciones durante el servicio.</p></div></div>
+    </div>
+  </div>
+  <div class="panel glass">
+    <div class="panel-row"><div class="panel-icon">✧</div><div><strong>Cada nota, para Su gloria.</strong><p>Prepara tu corazón. Prepara tu adoración.</p></div></div>
+  </div>
 </section>
 
-<section id="pautas" class="view">
- <h2>📋 Pautas musicales</h2>
- <div class="card"><h3>Próximamente</h3><p>Organización de canciones para cultos y ensayos.</p></div>
+<section class="page" id="canciones">
+  <div class="eyebrow">Biblioteca musical</div>
+  <h1>Cancionero</h1>
+  <p class="subtitle">Todas tus canciones en un solo lugar.</p>
+  <input class="search" id="buscar" placeholder="⌕  Buscar una canción..." oninput="renderSongs()">
+  <button class="primary" style="width:100%" onclick="abrirFormulario()">＋ Agregar canción</button>
+  <div class="section-head"><h2>Mis canciones</h2><span class="small" id="contador">0 canciones</span></div>
+  <div id="lista"></div>
 </section>
 
-<section id="envivo" class="view">
- <h2>🎤 Modo en vivo</h2>
- <div class="card"><h3>Próximamente</h3><p>Vista de letras y acordes para músicos y cantantes.</p></div>
+<section class="page" id="pautas">
+  <div class="eyebrow">Organización</div><h1>Pautas</h1>
+  <p class="subtitle">Prepara los repertorios de tus cultos y ensayos.</p>
+  <div class="panel glass"><div class="panel-row"><div class="panel-icon">☷</div><div><strong>Próximamente</strong><p>Podrás crear y organizar tus pautas musicales.</p></div></div></div>
+</section>
+
+<section class="page" id="envivo">
+  <div class="eyebrow">Durante el servicio</div><h1>Modo en vivo</h1>
+  <p class="subtitle">Ten las letras y acordes a mano mientras ministras.</p>
+  <div class="panel glass"><div class="panel-row"><div class="panel-icon">◉</div><div><strong>Próximamente</strong><p>Una vista optimizada para músicos y cantantes.</p></div></div></div>
+</section>
+
+<section class="page" id="detalle">
+  <button class="back" onclick="mostrar('canciones')">← Volver al cancionero</button>
+  <div class="eyebrow">Canción</div><h1 id="detalleTitulo"></h1>
+  <p class="subtitle" id="detalleMeta"></p>
+  <div class="detail-card glass"><div class="detail-lyrics" id="detalleLetra"></div></div>
+  <div class="detail-actions">
+    <button class="secondary" onclick="editarActual()">✎ Editar</button>
+    <button class="secondary" onclick="compartirActual()">↗ Compartir</button>
+  </div>
 </section>
 </main>
+</div>
 
-<nav>
- <button class="active" onclick="mostrar('inicio',this)">⌂<br>Inicio</button>
- <button onclick="mostrar('canciones',this)">♫<br>Canciones</button>
- <button onclick="mostrar('pautas',this)">▤<br>Pautas</button>
- <button onclick="mostrar('envivo',this)">●<br>En vivo</button>
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="mostrar('inicio',this)"><span>⌂</span>Inicio</button>
+  <button class="nav-btn" onclick="mostrar('canciones',this)"><span>♫</span>Canciones</button>
+  <button class="nav-btn" onclick="mostrar('pautas',this)"><span>☷</span>Pautas</button>
+  <button class="nav-btn" onclick="mostrar('envivo',this)"><span>◉</span>En vivo</button>
 </nav>
 
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h2 id="formTitulo">Nueva canción</h2>
+    <div class="field"><label>Título de la canción</label><input id="titulo" placeholder="Ej. En espíritu y en verdad"></div>
+    <div class="field"><label>Autor o intérprete</label><input id="autor" placeholder="Nombre del autor"></div>
+    <div class="field"><label>Tonalidad</label>
+      <select id="tono">
+        <option value="">Sin especificar</option>
+        <option>DO</option><option>DO♯ / RE♭</option><option>RE</option>
+        <option>RE♯ / MI♭</option><option>MI</option><option>FA</option>
+        <option>FA♯ / SOL♭</option><option>SOL</option><option>SOL♯ / LA♭</option>
+        <option>LA</option><option>LA♯ / SI♭</option><option>SI</option>
+      </select>
+    </div>
+    <div class="field"><label>Letra y acordes</label><textarea id="letra" placeholder="Escribe aquí la letra y los acordes..."></textarea></div>
+    <div class="modal-actions">
+      <button class="secondary" onclick="cerrarFormulario()">Cancelar</button>
+      <button class="primary" onclick="guardarCancion()">Guardar</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
 <script>
-const notasLat=["DO","DO#","RE","RE#","MI","FA","FA#","SOL","SOL#","LA","LA#","SI"];
-const notasEn=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
-const bemoles=["DO","REb","RE","MIb","MI","FA","SOLb","SOL","LAb","LA","SIb","SI"];
-const equivalencias={
- DO:0,RE:2,MI:4,FA:5,SOL:7,LA:9,SI:11,
- C:0,D:2,E:4,F:5,G:7,A:9,B:11
-};
-let canciones=JSON.parse(localStorage.getItem("selahCanciones")||"[]");
-let editando=-1,actual=-1,tonoSeleccionado=0;
+let canciones=JSON.parse(localStorage.getItem('selahCanciones')||'[]');
+let editando=null;
+let actual=null;
 
-function llenarTonos(){
- const opciones=notasLat.map((n,i)=>`<option value="${i}">${n} / ${bemoles[i]}</option>`).join("");
- document.getElementById("tono").innerHTML=opciones;
- document.getElementById("tonoActual").innerHTML=opciones;
+function guardarDatos(){
+  localStorage.setItem('selahCanciones',JSON.stringify(canciones));
 }
-llenarTonos();
-
 function mostrar(id,boton){
-  document.querySelectorAll(".view").forEach(v=>{
-    v.classList.remove("active");
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(boton) boton.classList.add('active');
+  else {
+    const botones=[...document.querySelectorAll('.nav-btn')];
+    const indice={inicio:0,canciones:1,pautas:2,envivo:3}[id];
+    if(indice!==undefined)botones[indice].classList.add('active');
+  }
+  if(id==='canciones')renderSongs();
+  window.scrollTo(0,0);
+}
+function aviso(mensaje){
+  const t=document.getElementById('toast');
+  t.textContent=mensaje;t.style.display='block';
+  setTimeout(()=>t.style.display='none',2200);
+}
+function renderSongs(){
+  const lista=document.getElementById('lista');
+  const q=document.getElementById('buscar').value.toLowerCase();
+  const filtradas=canciones.map((c,i)=>({...c,index:i})).filter(c=>
+    (c.titulo+' '+c.autor).toLowerCase().includes(q));
+  document.getElementById('contador').textContent=canciones.length+' canciones';
+  if(!filtradas.length){
+    lista.innerHTML='<div class="empty"><div>♫</div><strong>No hay canciones todavía</strong><p>Agrega tu primera canción para comenzar.</p></div>';
+    return;
+  }
+  lista.innerHTML='';
+  filtradas.forEach(c=>{
+    const card=document.createElement('div');
+    card.className='song glass';
+    const icon=document.createElement('div');icon.className='song-icon';icon.textContent='♫';
+    const info=document.createElement('div');info.className='song-info';
+    const title=document.createElement('strong');title.textContent=c.titulo;
+    const meta=document.createElement('small');meta.textContent=[c.autor,c.tono].filter(Boolean).join(' · ')||'Sin detalles';
+    info.append(title,meta);
+    const menu=document.createElement('button');menu.className='song-menu';menu.textContent='⋯';
+    menu.setAttribute('aria-label','Acciones de '+c.titulo);
+    menu.onclick=(e)=>{e.stopPropagation();acciones(c.index)};
+    card.append(icon,info,menu);
+    card.onclick=()=>abrirDetalle(c.index);
+    lista.append(card);
   });
-
-  document.getElementById(id).classList.add("active");
-
-  document.querySelectorAll("nav button").forEach(b=>{
-    b.classList.remove("active");
-  });
-
-  if(boton){
-    boton.classList.add("active");
-  } else {
-    const indice={
-      inicio:0,
-      canciones:1,
-      pautas:2,
-      envivo:3,
-      detalle:1
-    }[id];
-
-    if(indice!==undefined){
-      document.querySelectorAll("nav button")[indice].classList.add("active");
+}
+function abrirFormulario(indice=null){
+  editando=indice;
+  const c=indice===null?{}:canciones[indice];
+  document.getElementById('formTitulo').textContent=indice===null?'Nueva canción':'Editar canción';
+  document.getElementById('titulo').value=c.titulo||'';
+  document.getElementById('autor').value=c.autor||'';
+  document.getElementById('tono').value=c.tono||'';
+  document.getElementById('letra').value=c.letra||'';
+  document.getElementById('modal').classList.add('show');
+}
+function cerrarFormulario(){document.getElementById('modal').classList.remove('show')}
+function guardarCancion(){
+  const titulo=document.getElementById('titulo').value.trim();
+  if(!titulo){aviso('Escribe el título de la canción.');return}
+  const c={
+    titulo,autor:document.getElementById('autor').value.trim(),
+    tono:document.getElementById('tono').value,
+    letra:document.getElementById('letra').value
+  };
+  if(editando===null)canciones.push(c);
+  else canciones[editando]=c;
+  guardarDatos();cerrarFormulario();renderSongs();
+  if(actual!==null && editando===actual)abrirDetalle(actual);
+  aviso('Canción guardada correctamente.');
+}
+function abrirDetalle(i){
+  actual=i;const c=canciones[i];
+  document.getElementById('detalleTitulo').textContent=c.titulo;
+  document.getElementById('detalleMeta').textContent=[c.autor,c.tono].filter(Boolean).join(' · ')||'Sin detalles';
+  document.getElementById('detalleLetra').textContent=c.letra||'Todavía no se ha agregado letra.';
+  mostrar('detalle');
+}
+function editarActual(){if(actual!==null)abrirFormulario(actual)}
+function acciones(i){
+  const eleccion=prompt('Acciones para '+canciones[i].titulo+'\n1. Editar\n2. Compartir\n3. Eliminar\n\nEscribe 1, 2 o 3.');
+  if(eleccion==='1')abrirFormulario(i);
+  if(eleccion==='2')compartir(i);
+  if(eleccion==='3'){
+    if(confirm('¿Eliminar "'+canciones[i].titulo+'"? Esta acción no se puede deshacer.')){
+      canciones.splice(i,1);guardarDatos();renderSongs();aviso('Canción eliminada.');
     }
   }
-
-  if(id==="canciones") dibujarCanciones();
 }
-function guardarDatos(){
- localStorage.setItem("selahCanciones",JSON.stringify(canciones));
+function compartirActual(){if(actual!==null)compartir(actual)}
+async function compartir(i){
+  const c=canciones[i];
+  const texto=c.titulo+'\n'+(c.autor||'')+'\nTonalidad: '+(c.tono||'Sin especificar')+'\n\n'+(c.letra||'');
+  if(navigator.share){
+    try{await navigator.share({title:c.titulo,text:texto})}catch(e){}
+  }else if(navigator.clipboard){
+    try{await navigator.clipboard.writeText(texto);aviso('Canción copiada.')}catch(e){prompt('Copia la canción:',texto)}
+  }else prompt('Copia la canción:',texto);
 }
-function nuevoFormulario(){
- editando=-1;
- document.getElementById("formTitulo").textContent="Nueva canción";
- ["titulo","artista","letra"].forEach(id=>document.getElementById(id).value="");
- document.getElementById("tono").value="0";
- document.getElementById("formulario").hidden=false;
-}
-function cerrarFormulario(){document.getElementById("formulario").hidden=true}
-function guardarCancion(){
- const titulo=document.getElementById("titulo").value.trim();
- if(!titulo){alert("Escribe el nombre de la canción.");return}
- const cancion={
-  titulo,
-  artista:document.getElementById("artista").value.trim(),
-  tono:Number(document.getElementById("tono").value),
-  letra:document.getElementById("letra").value
- };
- if(editando>=0)canciones[editando]=cancion;
- else canciones.push(cancion);
- guardarDatos();cerrarFormulario();dibujarCanciones();
-}
-function editarCancion(i){
- editando=i;
- const c=canciones[i];
- document.getElementById("formTitulo").textContent="Editar canción";
- document.getElementById("titulo").value=c.titulo;
- document.getElementById("artista").value=c.artista||"";
- document.getElementById("tono").value=c.tono??0;
- document.getElementById("letra").value=c.letra||"";
- document.getElementById("formulario").hidden=false;
- window.scrollTo(0,0);
-}
-function eliminarCancion(i){
- if(confirm("¿Eliminar esta canción?")){
-  canciones.splice(i,1);guardarDatos();dibujarCanciones();
- }
-}
-function dibujarCanciones(){
- const filtro=(document.getElementById("buscar").value||"").toLowerCase();
- const lista=document.getElementById("lista");
- lista.innerHTML="";
- const resultados=canciones.map((c,i)=>({c,i})).filter(x=>x.c.titulo.toLowerCase().includes(filtro));
- if(!resultados.length){lista.innerHTML="<p>Aún no hay canciones. Agrega la primera.</p>";return}
- resultados.forEach(({c,i})=>{
-  const item=document.createElement("div");item.className="song";
-  const titulo=document.createElement("div");titulo.className="song-title";titulo.textContent=c.titulo;
-  const info=document.createElement("div");info.className="small";
-  info.textContent=(c.artista||"Sin autor")+" · Tonalidad: "+notasLat[c.tono??0];
-  const acciones=document.createElement("div");acciones.className="actions";
-  const abrir=document.createElement("button");abrir.textContent="Abrir";abrir.onclick=()=>abrirCancion(i);
-  const editar=document.createElement("button");editar.className="secondary";editar.textContent="Editar";editar.onclick=()=>editarCancion(i);
-  const borrar=document.createElement("button");borrar.className="danger";borrar.textContent="Eliminar";borrar.onclick=()=>eliminarCancion(i);
-  acciones.append(abrir,editar,borrar);item.append(titulo,info,acciones);lista.append(item);
- });
-}
-function abrirCancion(i){
- actual=i;tonoSeleccionado=canciones[i].tono??0;
- document.getElementById("detalleTitulo").textContent=canciones[i].titulo;
- document.getElementById("detalleArtista").textContent=canciones[i].artista||"";
- document.getElementById("tonoActual").value=tonoSeleccionado;
- dibujarDetalle();mostrar("detalle");
-}
-function moverTono(n){
- tonoSeleccionado=(Number(document.getElementById("tonoActual").value)+n+12)%12;
- document.getElementById("tonoActual").value=tonoSeleccionado;dibujarDetalle();
-}
-function volverOriginal(){
- tonoSeleccionado=canciones[actual].tono??0;
- document.getElementById("tonoActual").value=tonoSeleccionado;dibujarDetalle();
-}
-function notaNumero(n){
- n=n.toUpperCase().replaceAll("♯","#").replaceAll("♭","b");
- let m=n.match(/^(DO|RE|MI|FA|SOL|LA|SI|[A-G])([#b]?)$/);
- if(!m)return null;
- let v=equivalencias[m[1]];
- if(v===undefined)return null;
- if(m[2]==="#")v++;
- if(m[2]==="b")v--;
- return (v+12)%12;
-}
-function nombreNota(n,formato,preferencia){
- n=(n+12)%12;
- let usarBemol=preferencia==="bemoles";
- if(preferencia==="auto")usarBemol=[1,3,5,8,10].includes(n);
- if(formato==="americano"){
-  const sostenidos=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
-  const bemol=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
-  return usarBemol?bemol[n]:sostenidos[n];
- }
- const sostenidos=["DO","DO#","RE","RE#","MI","FA","FA#","SOL","SOL#","LA","LA#","SI"];
- return usarBemol?bemoles[n]:sostenidos[n];
-}
-function transformarAcorde(token,delta,formato,preferencia){
- const partes=token.match(/^((?:SOL|DO|RE|MI|FA|LA|SI|[A-G])(?:[#b♯♭]?))(.*?)(?:\/((?:SOL|DO|RE|MI|FA|LA|SI|[A-G])(?:[#b♯♭]?)))?$/i);
- if(!partes)return token;
- const raiz=notaNumero(partes[1]);
- if(raiz===null)return token;
- const bajo=partes[3]?notaNumero(partes[3]):null;
- if(partes[3]&&bajo===null)return token;
- const sufijo=partes[2];
- return nombreNota(raiz+delta,formato,preferencia)+sufijo+
-  (partes[3]?"/"+nombreNota(bajo+delta,formato,preferencia):"");
-}
-function transponerTexto(texto,delta,formato,preferencia){
- return texto.replace(/(^|[\s|()[\]{}])([A-G](?:[#b♯♭]?)[a-zA-Z0-9°ø+]*?(?:\/[A-G](?:[#b♯♭]?))?|(?:DO|RE|MI|FA|SOL|LA|SI)(?:[#b♯♭]?)[a-zA-Z0-9°ø+]*?(?:\/(?:DO|RE|MI|FA|SOL|LA|SI)(?:[#b♯♭]?))?)(?=$|[\s|()[\]{}])/gi,
- (todo,antes,acorde)=>antes+transformarAcorde(acorde,delta,formato,preferencia));
-}
-function dibujarDetalle(){
- if(actual<0)return;
- tonoSeleccionado=Number(document.getElementById("tonoActual").value);
- const c=canciones[actual];
- const delta=(tonoSeleccionado-(c.tono??0)+12)%12;
- const formato=document.getElementById("formato").value;
- const preferencia=document.getElementById("preferencia").value;
- const letra=transponerTexto(c.letra||"",delta,formato,preferencia);
- document.getElementById("letraDetalle").textContent=letra;
-}
+renderSongs();
 </script>
 </body>
 </html>
