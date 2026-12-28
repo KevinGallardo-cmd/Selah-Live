@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10172d">
+<title>Selah Live</title>
+<style>
+:root {
+  --bg:#0b1122;
+  --panel:#151e36;
+  --panel2:#1d2945;
+  --purple:#9475f5;
+  --text:#f5f3ff;
+  --muted:#a5aec5;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+header {
+  padding:25px 20px 20px;
+  background:linear-gradient(135deg,#111b38,#29204b);
+  border-bottom:1px solid #303958;
+}
+.logo {font-size:27px;font-weight:bold;letter-spacing:2px}
+.logo span {color:#aa91ff}
+.subtitle {color:var(--muted);font-size:13px;margin-top:7px}
+main {padding:22px 18px 100px;max-width:700px;margin:auto}
+h2 {font-size:21px;margin:8px 0}
+p {color:var(--muted);line-height:1.5}
+.welcome {
+  background:linear-gradient(135deg,#252b50,#49366e);
+  border-radius:18px;padding:22px;margin-bottom:25px;
+}
+.welcome h2 {font-size:23px;margin:0 0 8px}
+.section-title {margin:26px 0 13px}
+.grid {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card {
+  background:var(--panel);
+  border:1px solid #293553;
+  padding:19px 15px;
+  border-radius:15px;
+  min-height:120px;
+  cursor:pointer;
+}
+.card:active {background:var(--panel2)}
+.card .emoji {font-size:25px}
+.card h3 {font-size:16px;margin:12px 0 5px}
+.card p {font-size:12px;margin:0}
+button {
+  background:var(--purple);
+  border:0;border-radius:11px;
+  color:white;padding:12px 16px;
+  font-weight:bold;cursor:pointer;
+}
+.secondary {background:var(--panel2);border:1px solid #394568}
+input,textarea,select {
+  width:100%;padding:13px;
+  border-radius:10px;border:1px solid #394568;
+  background:var(--panel);color:white;
+  margin:8px 0 14px;font-size:15px;
+}
+.song {
+  background:var(--panel);padding:16px;
+  border-radius:12px;margin:10px 0;
+  border:1px solid #293553;
+}
+.song small {color:var(--muted)}
+nav {
+  position:fixed;bottom:0;left:0;right:0;
+  background:#111a30;border-top:1px solid #303958;
+  display:flex;justify-content:space-around;
+  padding:12px 4px calc(12px + env(safe-area-inset-bottom));
+}
+nav button {
+  background:transparent;color:var(--muted);
+  padding:8px 5px;font-size:11px;
+}
+nav button.active {color:#b8a4ff}
+.view {display:none}
+.view.active {display:block}
+#formulario {display:none}
+footer {text-align:center;color:#77829e;font-size:11px;margin-top:35px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SELAH <span>LIVE</span></div>
+  <div class="subtitle">Cada nota, para Su gloria.</div>
+</header>
+
+<main>
+<section id="inicio" class="view active">
+  <div class="welcome">
+    <h2>Bienvenido a Selah Live</h2>
+    <p>Tu espacio para preparar, organizar y compartir la música del ministerio de alabanza.</p>
+  </div>
+
+  <h2 class="section-title">Tu espacio musical</h2>
+  <div class="grid">
+    <div class="card" onclick="mostrar('canciones')">
+      <div class="emoji">🎵</div>
+      <h3>Cancionero</h3>
+      <p>Letras, acordes y tonalidades.</p>
+    </div>
+    <div class="card" onclick="mostrar('pautas')">
+      <div class="emoji">📋</div>
+      <h3>Pautas</h3>
+      <p>Organiza los repertorios.</p>
+    </div>
+    <div class="card" onclick="mostrar('envivo')">
+      <div class="emoji">🎤</div>
+      <h3>Modo en vivo</h3>
+      <p>Prepara tus presentaciones.</p>
+    </div>
+    <div class="card" onclick="mostrar('canciones')">
+      <div class="emoji">🎼</div>
+      <h3>Mis canciones</h3>
+      <p>Accede a tu biblioteca musical.</p>
+    </div>
+  </div>
+  <footer>SELAH LIVE · Cada nota, para Su gloria.</footer>
+</section>
+
+<section id="canciones" class="view">
+  <h2>🎵 Cancionero</h2>
+  <p>Tu biblioteca de canciones del ministerio.</p>
+  <input id="buscar" placeholder="Buscar una canción..." oninput="dibujarCanciones()">
+  <button onclick="nuevoFormulario()">+ Agregar canción</button>
+  <div id="formulario">
+    <h3>Nueva canción</h3>
+    <input id="titulo" placeholder="Nombre de la canción">
+    <input id="artista" placeholder="Autor o intérprete">
+    <select id="tono">
+      <option value="">Tonalidad original</option>
+      <option>DO</option><option>DO#</option><option>RE</option>
+      <option>MIb</option><option>MI</option><option>FA</option>
+      <option>FA#</option><option>SOL</option><option>LAb</option>
+      <option>LA</option><option>SIb</option><option>SI</option>
+    </select>
+    <textarea id="letra" rows="6" placeholder="Escribe aquí la letra y los acordes..."></textarea>
+    <button onclick="guardarCancion()">Guardar</button>
+    <button class="secondary" onclick="cerrarFormulario()">Cancelar</button>
+  </div>
+  <div id="lista"></div>
+</section>
+
+<section id="pautas" class="view">
+  <h2>📋 Pautas musicales</h2>
+  <p>Próximamente podrás organizar las canciones de cada culto y ensayo.</p>
+  <div class="card">
+    <div class="emoji">🗓️</div>
+    <h3>Mis repertorios</h3>
+    <p>Planifica el orden de las canciones.</p>
+  </div>
+</section>
+
+<section id="envivo" class="view">
+  <h2>🎤 Modo en vivo</h2>
+  <p>Un espacio pensado para músicos y cantantes durante las presentaciones.</p>
+  <div class="card">
+    <div class="emoji">🎹</div>
+    <h3>Preparación musical</h3>
+    <p>Próximamente: letras, acordes, transposición y sincronización entre dispositivos.</p>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button class="active" onclick="mostrar('inicio',this)">⌂<br>Inicio</button>
+  <button onclick="mostrar('canciones',this)">♫<br>Canciones</button>
+  <button onclick="mostrar('pautas',this)">▤<br>Pautas</button>
+  <button onclick="mostrar('envivo',this)">●<br>En vivo</button>
+</nav>
+
+<script>
+let canciones = JSON.parse(localStorage.getItem('selahCanciones') || '[]');
+
+function mostrar(id, boton) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  if(boton) boton.classList.add('active');
+  else {
+    const botones=[...document.querySelectorAll('nav button')];
+    const indice={inicio:0,canciones:1,pautas:2,envivo:3}[id];
+    botones[indice].classList.add('active');
+  }
+  if(id==='canciones') dibujarCanciones();
+}
+
+function nuevoFormulario() {
+  document.getElementById('formulario').style.display='block';
+}
+function cerrarFormulario() {
+  document.getElementById('formulario').style.display='none';
+}
+function guardarCancion() {
+  const titulo=document.getElementById('titulo').value.trim();
+  if(!titulo){alert('Escribe el nombre de la canción.');return;}
+  canciones.push({
+    titulo,
+    artista:document.getElementById('artista').value,
+    tono:document.getElementById('tono').value,
+    letra:document.getElementById('letra').value
+  });
+  localStorage.setItem('selahCanciones',JSON.stringify(canciones));
+  ['titulo','artista','tono','letra'].forEach(id=>document.getElementById(id).value='');
+  cerrarFormulario();
+  dibujarCanciones();
+}
+function dibujarCanciones() {
+  const filtro=(document.getElementById('buscar').value||'').toLowerCase();
+  const lista=document.getElementById('lista');
+  lista.innerHTML='';
+  const resultados=canciones.filter(c=>c.titulo.toLowerCase().includes(filtro));
+  if(!resultados.length) {
+    lista.innerHTML='<p>Aún no hay canciones guardadas. Puedes agregar la primera.</p>';
+    return;
+  }
+  resultados.forEach(c=>{
+    const item=document.createElement('div');
+    item.className='song';
+    const nombre=document.createElement('strong');
+    nombre.textContent=c.titulo;
+    const detalle=document.createElement('small');
+    detalle.textContent=' · '+(c.artista||'Sin autor')+' · '+(c.tono||'Sin tonalidad');
+    const letra=document.createElement('p');
+    letra.textContent=c.letra;
+    item.append(nombre,detalle,letra);
+    lista.appendChild(item);
+  });
+}
+</script>
+</body>
+</html>
